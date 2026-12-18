@@ -18,9 +18,9 @@ Options:
 - `--max-dist` (default: `0.33`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance > than this thereshold) are refused by the gate without calling the model.
 - `--questions` (default: `questions_ollama.json`): path to the file with questions.
 - `--out` (default: `results`): folder where the JSON report is saved.
-- `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality; `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null`.
+- `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality.
 
-Every run is saved as JSON in `results/` with its settings and the full answers.
+Every run is saved as JSON in `results/` with its settings and the full answers. `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null` when `--retrieval-only` mode is chosen.
 
 A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer, case-sensitive). An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know". This keyword check can be fooled, so the saved answers should be read for any doubtful case.
 
