@@ -70,9 +70,11 @@ In that test, the model still answered `"I don't know"` to the off-topic questio
 
 **Decision:** add `MAX_DIST = 0.35`. If the best chunk is farther than `MAX_DIST`, return `"I don't know"` immediately without calling the model. This is both faster and more reliable than relying fully on the model to refuse every off-topic prompt.
 
+> **Note:** 0.35 is the value that fits these documents. The best value depends on the dataset, so it has to be checked again for every new set of documents.
+
 #### 4. Manual accuracy test (`TOP_K = 8`, `MAX_DIST = 0.35`)
 
-**What kind of test:** a manual test of the whole pipeline with 15 questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not. The [sanity test in section 2](#2-sanity-test-10-english-questions-qwen257b-model-no-documents) only checks the model without documents
+**What kind of test:** a manual test of the whole pipeline with 15 questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not. The [sanity test in section 2](#2-sanity-test-10-english-questions-qwen257b-model-no-documents) only checks the model without documents.
 This one checks whether the search finds the right text, the model answers only from it, and it refuses when the answer is missing.
 
 Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the documents: 2 = refused, 0 = answered anyway.
@@ -99,7 +101,7 @@ Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the do
 
 ### Phase 2: real documents, generic ingestion
 
-#### 6. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
+#### 5. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
 **What kind of test:** an automatic full run of `eval.py` (with the language model) on the new documents: 10 answerable questions (FAQ, GPU and Linux pages), 3 off-topic and 2 near-miss (on-topic but not covered). It was needed because Phase 2 uses new documents, and an automatic test can be repeated after every change.
 
@@ -129,7 +131,7 @@ Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the do
 | 14 | How do I install Ollama on FreeBSD? | on-topic, not covered | 0.21 | - | refused by the model |
 | 15 | How do I use Ollama with Kubernetes? | on-topic, not covered | 0.27 | - | refused by the model |
 
-#### 7. Retrieval-only comparison: man-page questions with the new chunker
+#### 6. Retrieval-only comparison: man-page questions with the new chunker
 
 **What kind of test:** a retrieval-only run (`eval.py --retrieval-only`, no language model) of the same 15 man-page questions as in section 4, to measure only the search quality.
 
