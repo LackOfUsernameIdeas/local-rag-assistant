@@ -6,10 +6,10 @@ This file explains how the assistant was built: how the evaluation works, the ha
 
 `eval.py` runs a list of questions and reports, for each one, the distance of the best chunk, the rank of the chunk that holds the correct answer, whether the answer is correct, and the speed.
 
+Example commands:
 ```
-python eval.py --retrieval-only --questions questions_ollama.json --max-dist 0.35   # seconds, no language model
-python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, about 10 minutes
-python eval.py --questions questions_man.json --retrieval-only --max-dist 0.35
+python eval.py --retrieval-only --questions questions_ollama.json --max-dist 0.35   # no language model, run in seconds
+python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, run in several minutes
 ```
 
 Options:
