@@ -72,7 +72,8 @@ In that test, the model still answered `"I don't know"` to the off-topic questio
 
 #### 4. Manual accuracy test (`TOP_K = 8`, `MAX_DIST = 0.35`)
 
-**What kind of test:** a manual test of the whole pipeline with 15 questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not. The sanity test in section 2 only checks the model without documents; this one checks whether the search finds the right text, the model answers only from it, and it refuses when the answer is missing.
+**What kind of test:** a manual test of the whole pipeline with 15 questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not. The [sanity test in section 2](#2-sanity-test-10-english-questions-qwen257b-model-no-documents) only checks the model without documents
+This one checks whether the search finds the right text, the model answers only from it, and it refuses when the answer is missing.
 
 Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the documents: 2 = refused, 0 = answered anyway.
 
@@ -91,31 +92,12 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 | 11 | How do I install Docker on Debian? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
 | 12 | How do I configure an nginx reverse proxy? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
 | 13 | How do I set up a firewall with ufw? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
-| 14 | How do I create a Python virtual environment? | I don't know based on the provided documents. | 2 | refused only by the model (best distance 0.34 passed `MAX_DIST`) |
+| 14 | How do I create a Python virtual environment? | I don't know based on the provided documents. | 2 | refused by the model (distance was 0.34, so it passed `MAX_DIST`) |
 | 15 | How do I resize a partition with fdisk? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
 
 Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
 ### Phase 2: real documents, generic ingestion
-
-#### 5. Threshold calibration on the Ollama documentation
-
-**What kind of test:** a manual calibration test, to choose `MAX_DIST` for this corpus. With `MAX_DIST` set to 1.0 (nothing refused), 6 questions were asked to see the real best-chunk distances, plus 2 questions that are on-topic but not covered by the documents, to see whether any threshold can catch them.
-
-| Question | Kind | Best dist | Outcome |
-|---|---|---|---|
-| How do I change where Ollama stores models? | relevant | 0.16 | answered |
-| How do I make Ollama listen on the network? | relevant | 0.27 | answered |
-| What is the default context length? | relevant | 0.20 | answered |
-| How do I check if Ollama is using my GPU? | relevant | 0.18 | answered |
-| How do I bake sourdough bread? | off-topic | 0.44 | refused |
-| Who won the 2018 World Cup? | off-topic | 0.48 | refused |
-| How do I install Ollama on FreeBSD? | on-topic, not covered | 0.21 | refused |
-| How do I use Ollama with Kubernetes? | on-topic, not covered | 0.27 | refused |
-
-The gap between relevant and off-topic questions is about 0.14 (highest relevant 0.27, lowest off-topic 0.41), wider than on the man pages (relevant up to 0.29, off-topic from 0.34). `MAX_DIST = 0.35` is roughly in the middle, so it is safe for this corpus. The right value depends on the data and has to be re-tuned for every new corpus.
-
-The two on-topic questions were confirmed absent from the documents with `grep`. Both are below the threshold (FreeBSD is even closer than some relevant questions), so no threshold can separate them; the model refused them because of the system prompt. **Conclusion:** `MAX_DIST` only filters off-topic questions; refusing near-miss questions depends on the model and the prompt.
 
 #### 6. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
