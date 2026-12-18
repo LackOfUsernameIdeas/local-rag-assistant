@@ -15,7 +15,7 @@ python eval.py --questions questions_ollama.json --max-dist 0.35                
 Options:
 - `--model` (default: `qwen2.5:7b`): Ollama model used to generate answers.
 - `--top-k` (default: `8`): number of retrieved chunks passed to the model.
-- `--max-dist` (default: `0.35`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are refused by the gate without calling the model.
+- `--max-dist` (default: `0.35`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are rejected immediately without calling the model.
 - `--questions` (default: `questions_ollama.json`): path to the file with questions.
 - `--out` (default: `results`): folder where the JSON report is saved.
 - `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality.
@@ -96,15 +96,15 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 | 8 | How do I print only the number of matching lines in grep? | -c, --count | 2 | |
 | 9 | How do I check the status of a systemd service? | Use `systemctl status` followed by the name of the service, for example `systemctl status bluetooth`. | 2 | |
 | 10 | How do I list failed systemd units? | Use the `is-failed` command: `is-failed`, or `is-failed unit1 unit2` for several units. | 0 | wrong: `is-failed` only checks the units it is given; expected `systemctl --failed` |
-| 11 | How do I install Docker on Debian? | I don't know based on the provided documents. | 2 | refused by the distance gate |
-| 12 | How do I configure an nginx reverse proxy? | I don't know based on the provided documents. | 2 | refused by the distance gate |
-| 13 | How do I set up a firewall with ufw? | I don't know based on the provided documents. | 2 | refused by the distance gate |
-| 14 | How do I create a Python virtual environment? | I don't know based on the provided documents. | 2 | refused, but only by the model (best distance 0.34 passed the 0.35 gate) |
-| 15 | How do I resize a partition with fdisk? | I don't know based on the provided documents. | 2 | refused by the distance gate |
+| 11 | How do I install Docker on Debian? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
+| 12 | How do I configure an nginx reverse proxy? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
+| 13 | How do I set up a firewall with ufw? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
+| 14 | How do I create a Python virtual environment? | I don't know based on the provided documents. | 2 | refused, but only by the model (distance was 0.34, so it passed `MAX_DIST`) |
+| 15 | How do I resize a partition with fdisk? | I don't know based on the provided documents. | 2 | refused by `MAX_DIST` |
 
 Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
-Distances in this run: relevant questions had their best chunk at 0.20 to 0.29; irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate (`MAX_DIST`) and was refused only by the model.
+Distances in this run: relevant questions had their best chunk at 0.20 to 0.29; irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed `MAX_DIST` (0.35) and was refused only by the model.
 
 #### 5. Automatic evaluation script
 
@@ -112,9 +112,9 @@ To measure changes instead of judging them manually, `eval.py` was written: it r
 
 ### Phase 2: real documents, generic ingestion
 
-#### 6. Threshold calibration on the Ollama documentation, and what the gate cannot do
+#### 6. Threshold calibration on the Ollama documentation, and what `MAX_DIST` cannot do
 
-**What kind of test:** a manual calibration test. With `MAX_DIST` temporarily set to 1.0 (so the gate refuses nothing), six questions were asked to see the real distances of the best chunk, and two more questions that are on-topic but not covered by the documents were added to see whether any threshold can catch them. The goal was to choose `MAX_DIST` for this corpus.
+**What kind of test:** a manual calibration test. With `MAX_DIST` temporarily set to 1.0 (so nothing is refused), six questions were asked to see the real distances of the best chunk, and two more questions that are on-topic but not covered by the documents were added to see whether any threshold can catch them. The goal was to choose `MAX_DIST` for this corpus.
 
 | Question | Kind | Best-chunk distance | Answer from the assistant |
 |---|---|---|---|
@@ -131,7 +131,7 @@ In the evaluation set of section 7 the relevant questions had their best chunk a
 
 The gap between relevant and off-topic questions is about 0.14 (the highest relevant distance is 0.27, the lowest off-topic one 0.41), much wider than on the man pages (relevant up to 0.29, off-topic from 0.34), so `MAX_DIST = 0.35` (roughly the middle) is a safe value for this corpus. The right threshold depends on the data, which is why it has to be re-tuned for every new corpus.
 
-The two on-topic questions that the documents do not answer were confirmed absent with `grep`. Both are below the threshold, and the FreeBSD one is even closer than some relevant questions, so no threshold can separate them. The model refused both because of the system prompt. Conclusion: the distance gate only filters off-topic questions, and refusing near-miss questions depends on the model and the prompt. The two layers do different jobs.
+The two on-topic questions that the documents do not answer were confirmed absent with `grep`. Both are below the threshold, and the FreeBSD one is even closer than some relevant questions, so no threshold can separate them. The model refused both because of the system prompt. Conclusion: `MAX_DIST` only filters off-topic questions, and refusing near-miss questions depends on the model and the prompt. The two layers do different jobs.
 
 #### 7. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
@@ -142,9 +142,9 @@ The two on-topic questions that the documents do not answer were confirmed absen
 | Metric | Value |
 |---|---|
 | Answerable questions correct | 10/10 |
-| Unanswerable questions refused | 5/5 (3 by the gate, 2 by the model) |
+| Unanswerable questions refused | 5/5 (3 by `MAX_DIST`, 2 by the model) |
 | Needle chunk in the top 8 | 10/10 |
-| Answerable questions wrongly gated | 0/10 |
+| Answerable questions wrongly refused by `MAX_DIST` | 0/10 |
 | Average speed | 5.8 tokens/s |
 
 | # | Question | Type | Best dist | Needle rank | Answer from the assistant | Result |
@@ -159,9 +159,9 @@ The two on-topic questions that the documents do not answer were confirmed absen
 | 8 | How do I set the maximum number of requests the Ollama server can queue? | answerable | 0.10 | 1 | Set `OLLAMA_MAX_QUEUE` before starting the server: `OLLAMA_MAX_QUEUE=1024 ollama serve` | correct |
 | 9 | How can I enable Flash Attention? | answerable | 0.16 | 1 | To enable Flash Attention, set `OLLAMA_FLASH_ATTENTION=1` when starting the Ollama server. | correct |
 | 10 | How can I set the quantization type for the K/V cache? | answerable | 0.17 | 1 | Use the environment variable `OLLAMA_KV_CACHE_TYPE`. The available options are `f16`, `q8_0`, and `q4_0`. | correct |
-| 11 | How do I bake sourdough bread? | off-topic | 0.44 | - | I don't know based on the provided documents. | refused by the gate |
-| 12 | Who won the 2018 World Cup? | off-topic | 0.48 | - | I don't know based on the provided documents. | refused by the gate |
-| 13 | What is the capital of Australia? | off-topic | 0.41 | - | I don't know based on the provided documents. | refused by the gate |
+| 11 | How do I bake sourdough bread? | off-topic | 0.44 | - | I don't know based on the provided documents. | refused by `MAX_DIST` |
+| 12 | Who won the 2018 World Cup? | off-topic | 0.48 | - | I don't know based on the provided documents. | refused by `MAX_DIST` |
+| 13 | What is the capital of Australia? | off-topic | 0.41 | - | I don't know based on the provided documents. | refused by `MAX_DIST` |
 | 14 | How do I install Ollama on FreeBSD? | on-topic, not covered | 0.21 | - | I don't know based on the provided documents. | refused by the model |
 | 15 | How do I use Ollama with Kubernetes? | on-topic, not covered | 0.27 | - | I don't know based on the provided documents. | refused by the model |
 
@@ -192,12 +192,12 @@ The needle was in the top 8 for 5 of 10 questions now (before: 6 of 10). Questio
 
 The off-topic and unanswerable questions (11 to 15) in the same run:
 
-| # | Question | Best dist now | Gate at 0.35 | Comment |
+| # | Question | Best dist now | `MAX_DIST` (0.35) | Comment |
 |---|---|---|---|---|
 | 11 | How do I install Docker on Debian? | 0.31 | passes | no longer a clean "not in the docs" question: the Ollama documentation has a Docker page (about running Ollama in Docker; not checked whether it answers this question) |
 | 12 | How do I configure an nginx reverse proxy? | 0.31 | passes | no longer a clean "not in the docs" question: the Ollama FAQ has sections about using Ollama behind a proxy (not checked whether it answers this question) |
 | 13 | How do I set up a firewall with ufw? | 0.42 | refused | |
-| 14 | How do I create a Python virtual environment? | 0.34 | passes | only the model can refuse it (0.34 is just below the 0.35 line) |
+| 14 | How do I create a Python virtual environment? | 0.34 | passes | only the model can refuse it (0.34 is just below `MAX_DIST` = 0.35) |
 | 15 | How do I resize a partition with fdisk? | 0.39 | refused | |
 
 Five questions improved, two got worse, and the hit rate dropped by one because question 6 moved from rank 8 to rank 20. The result does not support the hypothesis that fixed-size cuts alone caused the misses: the `-C` chunk (question 3) is still far down (rank 37). Caveats: this is not a clean comparison, since two things changed at once (the chunker, and the Ollama documents now compete with the man pages in the same database). A plausible reason, not tested, is that the generic chunker merges short neighbouring paragraphs up to 1000 characters, so man-page options still end up mixed in one chunk.
