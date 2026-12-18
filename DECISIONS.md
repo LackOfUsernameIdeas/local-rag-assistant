@@ -44,22 +44,22 @@ First test of `qwen2.5:7b` in Bulgarian: the model switched to Chinese in the mi
 
 **Decision:** questions and documents are in English for maximum accuracy.
 
-#### 2. Sanity test: 10 English questions (qwen2.5:7b, no documents)
+#### 2. Sanity test: 10 English questions (qwen2.5:7b model, no documents)
 
-Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct). Speed 6.0 to 7.5 tokens/s.
+Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct).
 
-| # | Question | Result |
-|---|---|---|
-| 1 | Capital of Australia | correct |
-| 2 | Year of the Apollo 11 landing | correct |
-| 3 | Chemical symbol for gold | correct |
-| 4 | Author of "1984" | correct |
-| 5 | What is a process in Linux (3 sentences) | correct |
-| 6 | Difference between TCP and UDP | correct |
-| 7 | Average speed: 150 km in 2.5 h | correct (60 km/h) |
-| 8 | Apple word problem | correct (9) |
-| 9 | Made-up Bulgarian inventor | refused to invent, asked for context |
-| 10 | "14th moon of Earth" | corrected the false premise |
+| # | Question | Answer | Result |
+|---|---|---|---|
+| 1 | What is the capital of Australia? | The capital of Australia is Canberra. | correct |
+| 2 | In what year did Apollo 11 land on the Moon? | Apollo 11 landed on the Moon on July 20, 1969. | correct |
+| 3 | What is the chemical symbol for gold? | The chemical symbol for gold is Au. | correct |
+| 4 | Who wrote the novel "1984"? | "1984" was written by George Orwell. | correct |
+| 5 | Explain in 3 sentences what a process is in Linux. | *(long answer)* | correct |
+| 6 | What is the difference between TCP and UDP? | *(long answer)* | correct |
+| 7 | A train travels 150 km in 2.5 hours. What is its average speed? | 60 km/h | correct |
+| 8 | I have 3 apples, then buy 2 bags with 4 apples each, then eat 2 apples. How many apples do I have? | 9 apples left. | correct |
+| 9 | Who is Georgi Petrov Kolev, a Bulgarian inventor from 1920? | I'm sorry, but there doesn't seem to be any notable historical figure or inventor named Georgi Petrov Kolev from 1920 that is widely recognized or documented. | refused to invent |
+| 10 | What is the name of the 14th moon of Earth? | Earth does not have 14 moons. In fact, Earth has only one natural satellite, which we commonly call the Moon. | corrected the incorrect assumption |
 
 This test only shows the model behaves well without documents. It does not prove it stays accurate on the project's own documents.
 
