@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 
 import chromadb
@@ -29,7 +29,15 @@ def load_pdf(path):
 def load_docx(path):
     import docx
     d = docx.Document(path)
-    return [("\n\n".join(p.text for p in d.paragraphs if p.text.strip()), 0)]
+    parts = []
+    for p in d.paragraphs:
+        text = p.text.strip()
+        if not text:
+            continue
+        if p.style.name.startswith("Heading"):   # mark Word headings so chunk_text starts a new chunk there
+            text = "# " + text
+        parts.append(text)
+    return [("\n\n".join(parts), 0)]
 
 
 def load_file(path):
@@ -73,7 +81,9 @@ try:
     client.delete_collection("docs")
 except Exception:
     pass
-collection = client.create_collection("docs", metadata={"hnsw:space": "cosine"})
+collection = client.create_collection(
+    "docs", configuration={"hnsw": {"space": "cosine", "ef_search": 200}}
+)
 
 ids, texts, metas, skipped = [], [], [], []
 for root, _, files in os.walk(DOCS_DIR):
