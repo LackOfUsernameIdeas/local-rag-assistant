@@ -12,7 +12,15 @@ python eval.py --questions questions_ollama.json --max-dist 0.35                
 python eval.py --questions questions_man.json --retrieval-only --max-dist 0.35
 ```
 
-Options: `--model`, `--top-k`, `--max-dist`, `--questions`, `--out`, `--retrieval-only`. Every run is saved as JSON in `results/` with its settings and the full answers.
+Options:
+- `--model` (default: `qwen2.5:7b`): Ollama model used to generate answers.
+- `--top-k` (default: `8`): number of retrieved chunks passed to the model.
+- `--max-dist` (default: `0.33`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance > than this thereshold) are refused by the gate without calling the model.
+- `--questions` (default: `questions_ollama.json`): path to the file with questions.
+- `--out` (default: `results`): folder where the JSON report is saved.
+- `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality; `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null`.
+
+Every run is saved as JSON in `results/` with its settings and the full answers.
 
 A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer, case-sensitive). An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know". This keyword check can be fooled, so the saved answers should be read for any doubtful case.
 
