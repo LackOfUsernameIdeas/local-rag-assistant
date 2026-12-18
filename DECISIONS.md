@@ -65,18 +65,18 @@ Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct).
 
 #### 3. Vector search always returns something
 
-The first version used `TOP_K = 4` with no distance threshold. Vector search does not have a concept of "no match"—it simply ranks everything and returns the 4 closest chunks, even when the question is completely unrelated to the documents.
+The first version of the project used `TOP_K = 4` with no distance threshold. Vector search does not have a concept of "no match" – it simply ranks everything and returns the 4 closest chunks, even when the question is completely unrelated to the documents.
 
 In that test, the model still answered `"I don't know"` to the off-topic questions, but the distance of the best chunk clearly separated relevant from irrelevant queries:
 
 | Question type | Best-chunk distance |
 |---|---|
-| Relevant (`tar`, `grep`) | ~0.23 to 0.27 |
-| Off-topic (Docker installation, capital city) | ~0.41 to 0.51 |
+| Relevant (`tar`, `grep` questions) | ~0.23 to 0.27 |
+| Off-topic (Docker installation, capital city of Australia) | ~0.41 to 0.51 |
 
-**Decision:** add `MAX_DIST` (initially `0.35`). If the best chunk is farther than `MAX_DIST`, return `"I don't know"` immediately without calling the model. This is both faster and more reliable than relying on the model to refuse every off-topic prompt.
+**Decision:** add `MAX_DIST = 0.35`. If the best chunk is farther than `MAX_DIST`, return `"I don't know"` immediately without calling the model. This is both faster and more reliable than relying fully on the model to refuse every off-topic prompt.
 
-#### 5. 15-question evaluation (`TOP_K = 8`, `MAX_DIST = 0.35`)
+#### 4. 15-question evaluation (`TOP_K = 8`, `MAX_DIST = 0.35`)
 
 Scored by hand against the man pages: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the documents: 2 = refused, 0 = answered anyway.
 
@@ -104,28 +104,9 @@ Distances in this run: relevant questions had their best chunk at 0.20 to 0.31 (
 
 Decision: `MAX_DIST = 0.33` for the man pages, which sits between the two groups. The margin is only about 0.02 on each side and rests on a small test set, so it is a value chosen from this data, not a general rule.
 
-#### 6. Diagnosing the two misses
+#### 5. Automatic evaluation script
 
-A small helper script (`where.py`, later removed because `eval.py` reports the same rank) showed where the chunk with the correct answer ranked for the two failed questions:
-
-| Question | Chunk with the answer | Rank | Distance |
-|---|---|---|---|
-| Extract into a directory | `tar.txt#37` (`-C, --directory=DIR`, line 746) | 44 | 0.37 |
-| List failed units | `systemctl.txt#120` (`--failed`, line 1861) | 50 | 0.33 |
-
-Question 3 is a retrieval failure: the model never saw the right text. Raising `TOP_K` is not a fix, since about 50 chunks would be needed (too much context, too slow, and it overflows the 4096-token context window).
-
-Question 10 turned out to be different. The automatic evaluation (next section) showed that a chunk containing the description of the option ("List units in failed state", `systemctl.txt#121`, distance 0.26) ranked first and was in the model's context, while the chunk with the option name `--failed` ranked 50th. So the model probably saw the description without the option name, and the cause is the chunk boundary, not missing retrieval. This was not verified by reading the two chunks side by side.
-
-Hypothesis: fixed-size chunks cut through the middle of option descriptions, so a chunk mixes several unrelated options and its embedding becomes an average of them. This is tested in section 11.
-
-#### 7. Automatic evaluation script
-
-To measure changes instead of judging them by feel, `eval.py` was written: it runs a question file and reports the rank of the chunk holding the correct answer ("needle"), the distance gate behaviour, a keyword-based pass/fail, and the speed. A retrieval-only mode (a few seconds) makes it cheap to compare retrieval changes.
-
-First retrieval-only run on the 15 Phase 1 questions (fixed-size chunks, `MAX_DIST = 0.33`): the needle was in the top 8 for 6 of 10 answerable questions. Ranks: question 1: 5, 2: 1, 3: 44, 4: 27, 5: not in the top 60, 6: 8, 7: 18, 8: 1, 9: 3, 10: 1. No answerable question was wrongly gated, and all 5 unanswerable ones were gated.
-
-This is a stricter measure than answer quality. For questions 4, 5 and 7 the needle chunk was not in the top 8, yet the manual test had answered them correctly, because the same information appears in other chunks. The hit rate is a diagnostic, not a score.
+To measure changes instead of judging them manually, `eval.py` was written: it runs a question file and reports the rank of the chunk holding the correct answer ("needle"), the distance gate behaviour, a keyword-based pass/fail, and the speed. A retrieval-only mode (a few seconds) makes it cheap to compare retrieval changes.
 
 ### Phase 2: real documents, generic ingestion
 
