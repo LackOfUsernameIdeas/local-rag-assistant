@@ -63,7 +63,7 @@ Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct).
 
 > **Note:** This test only shows the model behaves well without documents. It does not prove it stays accurate on the project's own documents.
 
-## 3. Vector search always returns something
+#### 3. Vector search always returns something
 
 The first version used `TOP_K = 4` with no distance threshold. Vector search does not have a concept of "no match"—it simply ranks everything and returns the 4 closest chunks, even when the question is completely unrelated to the documents.
 
