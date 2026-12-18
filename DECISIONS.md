@@ -134,33 +134,6 @@ An answerable question passes if the answer contains one of the keywords, an una
 | 14 | How do I install Ollama on FreeBSD? | on-topic, not covered | 0.21 | - | refused by the model |
 | 15 | How do I use Ollama with Kubernetes? | on-topic, not covered | 0.27 | - | refused by the model |
 
-#### 6. Retrieval-only comparison: man-page questions with the new chunker
-
-**What kind of test:** a retrieval-only run (`eval.py --retrieval-only`, no language model) of the same 15 man-page questions as in section 4, to measure only the search quality.
-
-**Why it was needed:** in section 4 questions 3 and 10 failed. The hypothesis was that fixed-size chunks cut through option descriptions, so one chunk mixes several options. Phase 2 replaced the chunker with the paragraph-based one, so the questions were re-run. "Before" is the first run on fixed-size chunks, "now" is the run on paragraph-based chunks.
-
-**Needle rank** is the position of the first retrieved chunk that contains the needle (1 = best). The model only receives the top 8.
-
-| # | Question | Needle | Rank before | Rank now |
-|---|---|---|---|---|
-| 1 | How do I create a gzip-compressed tar archive of a directory? | `--gzip` | 5 | 2 |
-| 2 | How do I list the contents of a tar archive without extracting it? | `--list` | 1 | 1 |
-| 3 | How do I extract a tar archive into a specific directory? | `--directory=DIR` | 44 | 37 |
-| 4 | How do I find files by name pattern with find? | `-name pattern` | 27 | 17 |
-| 5 | How do I find only directories with find? | `File is of type` | not in top 60 | not in top 60 |
-| 6 | How do I search with grep ignoring upper/lower case? | `--ignore-case` | 8 | 20 |
-| 7 | How do I show line numbers in grep output? | `--line-number` | 18 | 11 |
-| 8 | How do I print only the number of matching lines in grep? | `--count` | 1 | 1 |
-| 9 | How do I check the status of a systemd service? | `systemctl status` | 3 | 2 |
-| 10 | How do I list failed systemd units? | `units in failed state` | 1 | 2 |
-
-The needle was in the top 8 for 5 of 10 questions now (before: 6 of 10). Five questions improved and two got worse; the hit rate dropped because question 6 moved from rank 8 to rank 20. Question 10 failed in section 4 even though its chunk ranked first, probably because the option name `--failed` is in the neighbouring chunk (not verified).
-
-Questions 11 to 15: 13 and 15 are still refused by `MAX_DIST` (0.42 and 0.39) and 14 (Python virtual environment, 0.34) passes it. Docker and nginx (11 and 12, both 0.31) now pass it too, because the Ollama documentation is in the same database and has pages on Docker and on proxies.
-
-**Conclusion:** the result does not support the hypothesis that fixed-size cuts alone caused the misses: the `-C` chunk (question 3) is still at rank 37. The comparison is not clean, because two things changed at once (the chunker, and the Ollama documents now share the database).
-
 ## Hardware and model choice
 
 - Machine: Debian Linux, 16 GB RAM, NVIDIA GTX 1650 with 4 GB VRAM (driver 550, CUDA 12.4).
