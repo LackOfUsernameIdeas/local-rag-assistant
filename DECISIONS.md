@@ -77,6 +77,8 @@ Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the do
 
 #### Evaluation script: `eval.py`
 
+**What it is and why it is used:** checking answers by hand ([as in section 4](#4-manual-accuracy-test-top_k--8-max_dist--035)) is slow and cannot be repeated exactly. `eval.py` is a script that runs a fixed list of questions through the assistant and scores the results automatically. After any change (new documents added, different chunking, another `MAX_DIST`, a different model) the same test can be run again and the numbers compared, instead of judging manually.
+
 `eval.py` runs a list of questions and reports, for each one, the distance of the best chunk, the rank of the chunk that holds the correct answer, whether the answer is correct, and the speed.
 
 Example commands:
@@ -102,17 +104,19 @@ An answerable question passes if the answer contains one of the keywords, an una
 
 #### 5. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
-**What kind of test:** an automatic full run of `eval.py` (with the language model) on the new documents: 10 answerable questions (FAQ, GPU and Linux pages), 3 off-topic and 2 near-miss (on-topic but not covered). It was needed because Phase 2 uses new documents, and an automatic test can be repeated after every change.
+**What kind of test:** an automatic full run of `eval.py` (with the language model) on the new documents: 10 answerable questions, 3 off-topic, and 2 on-topic but not covered by the documents. 
+
+> **Note:** It was needed because Phase 2 uses new documents.
 
 | Metric | Value |
 |---|---|
 | Answerable questions correct | 10/10 |
 | Unanswerable questions refused | 5/5 (3 by `MAX_DIST`, 2 by the model) |
-| Needle chunk in the top 8 | 10/10 |
+| Chunk with the answer found (needle chunk) in top 8 | 10/10 |
 | Answerable questions wrongly refused by `MAX_DIST` | 0/10 |
 | Average speed | 5.8 tokens/s |
 
-| # | Question | Type | Best dist | Needle rank | Result |
+| # | Question | Type | Best dist | Needle rank (rank of the chunk with the correct answer)  | Result |
 |---|---|---|---|---|---|
 | 1 | How can I upgrade Ollama on Linux? | answerable | 0.16 | 1 | correct |
 | 2 | How can I view the Ollama logs on Linux? | answerable | 0.20 | 1 | correct |
