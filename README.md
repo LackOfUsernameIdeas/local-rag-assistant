@@ -44,10 +44,6 @@ Plain text and code (`.txt`, `.md`, `.mdx`, `.rst`, `.log`, `.csv`, `.json`, `.y
 
 `docs/`, `chroma_db/` and `.venv/` are created on your machine and are not committed.
 
-## Results in short
-
-- Ollama documentation (15 questions): all 10 answerable questions answered correctly and all 5 unanswerable ones refused.
-- Man pages (15 questions): 27/30 score, no invented answers.
-- Speed is about `5.8–6.5 tokens per second` with `qwen2.5:7b` on a GTX 1650 with 4 GB of VRAM.
+## Evaluation & Decisions
 
 How the evaluation works, what was tried, and the full results are in [DECISIONS.md](DECISIONS.md).
