@@ -104,7 +104,7 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 
 Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
-Distances in this run: relevant questions had their best chunk at 0.20 to 0.29; irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate and was refused only by the model. `MAX_DIST` stays at 0.35; it is a value chosen from a small test set, not a general rule.
+Distances in this run: relevant questions had their best chunk at 0.20 to 0.29; irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate (`MAX_DIST`) and was refused only by the model.
 
 #### 5. Automatic evaluation script
 
