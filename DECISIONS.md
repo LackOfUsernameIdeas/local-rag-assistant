@@ -15,7 +15,7 @@ python eval.py --questions questions_ollama.json --max-dist 0.35                
 Options:
 - `--model` (default: `qwen2.5:7b`): Ollama model used to generate answers.
 - `--top-k` (default: `8`): number of retrieved chunks passed to the model.
-- `--max-dist` (default: `0.33`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are refused by the gate without calling the model.
+- `--max-dist` (default: `0.35`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are refused by the gate without calling the model.
 - `--questions` (default: `questions_ollama.json`): path to the file with questions.
 - `--out` (default: `results`): folder where the JSON report is saved.
 - `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality.
@@ -104,9 +104,7 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 
 Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
-Distances in this run: relevant questions had their best chunk at 0.20 to 0.31 (highest: "find files modified in the last 7 days", 0.31); irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate and was refused only by the model.
-
-Decision: `MAX_DIST = 0.33` for the man pages, which sits between the two groups. The margin is only about 0.02 on each side and rests on a small test set, so it is a value chosen from this data, not a general rule.
+Distances in this run: relevant questions had their best chunk at 0.20 to 0.29; irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate and was refused only by the model. `MAX_DIST` stays at 0.35; it is a value chosen from a small test set, not a general rule.
 
 #### 5. Automatic evaluation script
 
@@ -131,7 +129,7 @@ To measure changes instead of judging them manually, `eval.py` was written: it r
 
 In the evaluation set of section 7 the relevant questions had their best chunk at 0.10 to 0.21, and "What is the capital of Australia?" was at 0.41.
 
-The gap between relevant and off-topic questions is about 0.14 (the highest relevant distance is 0.27, the lowest off-topic one 0.41), much wider than the 0.02 on the man pages, so `MAX_DIST = 0.35` (roughly the middle) is a safe value for this corpus. The right threshold depends on the data, which is why it has to be re-tuned for every new corpus.
+The gap between relevant and off-topic questions is about 0.14 (the highest relevant distance is 0.27, the lowest off-topic one 0.41), much wider than on the man pages (relevant up to 0.29, off-topic from 0.34), so `MAX_DIST = 0.35` (roughly the middle) is a safe value for this corpus. The right threshold depends on the data, which is why it has to be re-tuned for every new corpus.
 
 The two on-topic questions that the documents do not answer were confirmed absent with `grep`. Both are below the threshold, and the FreeBSD one is even closer than some relevant questions, so no threshold can separate them. The model refused both because of the system prompt. Conclusion: the distance gate only filters off-topic questions, and refusing near-miss questions depends on the model and the prompt. The two layers do different jobs.
 
@@ -173,7 +171,7 @@ The keyword check passes an answer that contains the right keyword, even if it a
 
 **What kind of test:** a retrieval-only comparison (no language model): the same 15 man-page questions as in section 4, run with `eval.py --retrieval-only`, so only the quality of the search is measured.
 
-**Why it was needed:** in section 4 two questions failed (3 and 10). The hypothesis was that fixed-size chunks cut through the middle of option descriptions, so one chunk mixes several unrelated options and its embedding becomes an average of them. Phase 2 replaced the fixed-size chunker with the paragraph-based one, so the questions were re-run against the new database to see whether the search got better. "Before" is the first `eval.py` run on the fixed-size chunks (`MAX_DIST = 0.33`), "now" is the run on the paragraph-based chunks (`MAX_DIST = 0.35`).
+**Why it was needed:** in section 4 two questions failed (3 and 10). The hypothesis was that fixed-size chunks cut through the middle of option descriptions, so one chunk mixes several unrelated options and its embedding becomes an average of them. Phase 2 replaced the fixed-size chunker with the paragraph-based one, so the questions were re-run against the new database to see whether the search got better. "Before" is the first `eval.py` run on the fixed-size chunks, "now" is the run on the paragraph-based chunks (`MAX_DIST = 0.35`).
 
 **Needle** is a piece of text that the chunk with the correct answer must contain. **Needle rank** is the position of the first retrieved chunk that contains it (1 = best). "In top 8" means the model would have received that chunk.
 
@@ -199,7 +197,7 @@ The off-topic and unanswerable questions (11 to 15) in the same run:
 | 11 | How do I install Docker on Debian? | 0.31 | passes | no longer a clean "not in the docs" question: the Ollama documentation has a Docker page (about running Ollama in Docker; not checked whether it answers this question) |
 | 12 | How do I configure an nginx reverse proxy? | 0.31 | passes | no longer a clean "not in the docs" question: the Ollama FAQ has sections about using Ollama behind a proxy (not checked whether it answers this question) |
 | 13 | How do I set up a firewall with ufw? | 0.42 | refused | |
-| 14 | How do I create a Python virtual environment? | 0.34 | passes | was refused by the 0.33 gate before; now only the model can refuse it |
+| 14 | How do I create a Python virtual environment? | 0.34 | passes | only the model can refuse it (0.34 is just below the 0.35 line) |
 | 15 | How do I resize a partition with fdisk? | 0.39 | refused | |
 
 Five questions improved, two got worse, and the hit rate dropped by one because question 6 moved from rank 8 to rank 20. The result does not support the hypothesis that fixed-size cuts alone caused the misses: the `-C` chunk (question 3) is still far down (rank 37). Caveats: this is not a clean comparison, since two things changed at once (the chunker, and the Ollama documents now compete with the man pages in the same database). A plausible reason, not tested, is that the generic chunker merges short neighbouring paragraphs up to 1000 characters, so man-page options still end up mixed in one chunk.

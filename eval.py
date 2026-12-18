@@ -11,7 +11,7 @@ DB_DIR = "chroma_db"
 EMBED_MODEL = "nomic-embed-text"
 DEFAULT_MODEL = "qwen2.5:7b"
 DEFAULT_TOP_K = 8
-DEFAULT_MAX_DIST = 0.33
+DEFAULT_MAX_DIST = 0.35
 PROBE = 60  # chunks retrieved per question, to measure the rank of the correct chunk
 NO_ANSWER = "I don't know based on the provided documents."
 
