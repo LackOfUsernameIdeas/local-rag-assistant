@@ -42,7 +42,7 @@ An answerable question passes if the answer contains one of the keywords, an una
 
 First test of `qwen2.5:7b` in Bulgarian: the model switched to Chinese in the middle of an answer, made grammar mistakes, and invented a detailed biography for a person who does not exist. The same model in English answered all 10 test questions correctly (below) and refused the made-up person, with none of those language or grammar issues. 
 
-Decision: questions and documents are in English for maximum accuracy.
+**Decision:** questions and documents are in English for maximum accuracy.
 
 #### 2. Sanity test: 10 English questions (qwen2.5:7b, no documents)
 
