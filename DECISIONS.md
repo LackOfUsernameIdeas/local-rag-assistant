@@ -9,7 +9,7 @@ This file explains how the assistant was built: how the evaluation works, the ha
 Example commands:
 ```
 python eval.py --retrieval-only --questions questions_ollama.json --max-dist 0.35   # no language model, run in seconds
-python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, run in several minutes
+python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, full respond in several minutes
 ```
 
 Options:
