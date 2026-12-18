@@ -1,32 +1,6 @@
 # Decisions, experiments and results
 
-This file explains how the assistant was built: how the evaluation works, the hardware limits, what was tried, why each value was chosen, and what the results were. The short description of the project is in [README.md](README.md).
-
-## Evaluation
-
-`eval.py` runs a list of questions and reports, for each one, the distance of the best chunk, the rank of the chunk that holds the correct answer, whether the answer is correct, and the speed.
-
-Example commands:
-```
-python eval.py --retrieval-only --questions questions_ollama.json --max-dist 0.35   # no language model, run in seconds
-python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, full respond in several minutes
-```
-
-Options:
-- `--model` (default: `qwen2.5:7b`): Ollama model used to generate answers.
-- `--top-k` (default: `8`): number of retrieved chunks passed to the model.
-- `--max-dist` (default: `0.35`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are rejected immediately without calling the model.
-- `--questions` (default: `questions_ollama.json`): path to the file with questions.
-- `--out` (default: `results`): folder where the JSON report is saved.
-- `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality.
-
-Every run is saved as JSON in `results/` with its settings and the full answers. `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null` when `--retrieval-only` mode is chosen.
-
-A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer). 
-An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know".
-
-> **Note:** This keyword check can be fooled, so the saved answers should be read for any doubtful case.
-
+This file explains how the assistant was built: what was tried, why each value was chosen, what the results were, how the evaluation script works, and the hardware limits. The short description of the project is in [README.md](README.md).
 
 ## Decision log: what was tried and why
 
@@ -100,6 +74,31 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
 ### Phase 2: real documents, generic ingestion
+
+#### Evaluation script: `eval.py`
+
+`eval.py` runs a list of questions and reports, for each one, the distance of the best chunk, the rank of the chunk that holds the correct answer, whether the answer is correct, and the speed.
+
+Example commands:
+```
+python eval.py --retrieval-only --questions questions_ollama.json --max-dist 0.35   # no language model, run in seconds
+python eval.py --questions questions_ollama.json --max-dist 0.35                    # full run, full respond in several minutes
+```
+
+Options:
+- `--model` (default: `qwen2.5:7b`): Ollama model used to generate answers.
+- `--top-k` (default: `8`): number of retrieved chunks passed to the model.
+- `--max-dist` (default: `0.35`): distance threshold; questions whose best-matching chunk by meaning is too far away (distance greater than this threshold) are rejected immediately without calling the model.
+- `--questions` (default: `questions_ollama.json`): path to the file with questions.
+- `--out` (default: `results`): folder where the JSON report is saved.
+- `--retrieval-only`: skips the language model generation (for faster results) and only tests the search and embedding quality.
+
+Every run is saved as JSON in `results/` with its settings and the full answers. `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null` when `--retrieval-only` mode is chosen.
+
+A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer). 
+An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know".
+
+> **Note:** This keyword check can be fooled, so the saved answers should be read for any doubtful case.
 
 #### 5. Automatic end-to-end test: 15 questions on the Ollama documentation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
