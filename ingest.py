@@ -9,7 +9,7 @@ DB_DIR = "chroma_db"
 EMBED_MODEL = "nomic-embed-text"
 MAX_LEN = 1000
 OVERLAP = 200  # used only for paragraphs longer than MAX_LEN
-TEXT_EXT = {".txt", ".md", ".mdx", ".mdx", ".rst", ".log", ".csv", ".json", ".yaml", ".yml",
+TEXT_EXT = {".txt", ".md", ".mdx", ".rst", ".log", ".csv", ".json", ".yaml", ".yml",
             ".py", ".js", ".ts", ".java", ".c", ".h", ".sh", ".html"}
 
 
