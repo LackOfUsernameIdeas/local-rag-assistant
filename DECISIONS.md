@@ -112,11 +112,11 @@ An answerable question passes if the answer contains one of the keywords, an una
 |---|---|
 | Answerable questions correct | 10/10 |
 | Unanswerable questions refused | 5/5 (3 by `MAX_DIST`, 2 by the model) |
-| Chunk with the answer found (needle chunk) in top 8 | 10/10 |
+| Chunk with the answer found in top 8 | 10/10 |
 | Answerable questions wrongly refused by `MAX_DIST` | 0/10 |
 | Average speed | 5.8 tokens/s |
 
-| # | Question | Type | Best dist | Needle rank (rank of the chunk with the correct answer)  | Result |
+| # | Question | Type | Best dist | Rank of the chunk with the correct answer  | Result |
 |---|---|---|---|---|---|
 | 1 | How can I upgrade Ollama on Linux? | answerable | 0.16 | 1 | correct |
 | 2 | How can I view the Ollama logs on Linux? | answerable | 0.20 | 1 | correct |
