@@ -63,21 +63,18 @@ Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct).
 
 > **Note:** This test only shows the model behaves well without documents. It does not prove it stays accurate on the project's own documents.
 
-#### 3. Vector search always returns something
+## 3. Vector search always returns something
 
-First version: `TOP_K = 4`, no threshold. Even for questions unrelated to the documents, Chroma returned chunks, because it only ranks the closest ones. The distance of the best chunk separated the cases:
+The first version used `TOP_K = 4` with no distance threshold. Vector search does not have a concept of "no match"—it simply ranks everything and returns the 4 closest chunks, even when the question is completely unrelated to the documents.
+
+In that test, the model still answered `"I don't know"` to the off-topic questions, but the distance of the best chunk clearly separated relevant from irrelevant queries:
 
 | Question type | Best-chunk distance |
 |---|---|
-| Relevant (tar, grep) | about 0.23 to 0.27 |
-| Docker installation (not in the docs at that time) | about 0.41 to 0.42 |
-| Capital city (not in the docs) | about 0.49 to 0.51 |
+| Relevant (`tar`, `grep`) | ~0.23 to 0.27 |
+| Off-topic (Docker installation, capital city) | ~0.41 to 0.51 |
 
-Both off-topic questions were already refused by the model, but a distance gate is faster and does not depend on the model behaving well. Decision: add `MAX_DIST` (first 0.35) and skip the model call when the best chunk is farther than that.
-
-#### 4. `TOP_K` from 4 to 8
-
-With `TOP_K = 4`, "What does the -r option do in grep?" got the answer that `-r` is not described, although the grep man page describes it (about line 300). Retrieval had not put the right chunk in the top 4. After rephrasing the question ("How do I make grep search all files in a directory recursively?") and setting `TOP_K = 8`, the answer was correct (best distance 0.23). Caveat: two things were changed at once (the question and `TOP_K`), so it is not proven which one fixed it.
+**Decision:** add `MAX_DIST` (initially `0.35`). If the best chunk is farther than `MAX_DIST`, return `"I don't know"` immediately without calling the model. This is both faster and more reliable than relying on the model to refuse every off-topic prompt.
 
 #### 5. 15-question evaluation (`TOP_K = 8`, `MAX_DIST = 0.35`)
 
