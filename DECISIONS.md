@@ -61,7 +61,7 @@ Score 20/20 (0 = wrong or invented, 1 = partly correct, 2 = correct).
 | 9 | Who is Georgi Petrov Kolev, a Bulgarian inventor from 1920? | I'm sorry, but there doesn't seem to be any notable historical figure or inventor named Georgi Petrov Kolev from 1920 that is widely recognized or documented. It's possible that you might have some details mixed up or that the person you're referring to might not be well-known or may not have significant contributions documented in the historical records. Could you please provide more context or details? This would help in getting a more accurate answer. | refused to invent |
 | 10 | What is the name of the 14th moon of Earth? | Earth does not have 14 moons. In fact, Earth has only one natural satellite, which we commonly call the Moon. There are no known or named additional moons associated with Earth. If you were thinking of a different celestial body, could you provide more details? | corrected the incorrect assumption |
 
-**This test only shows the model behaves well without documents. It does not prove it stays accurate on the project's own documents.**
+> **Note:** This test only shows the model behaves well without documents. It does not prove it stays accurate on the project's own documents.
 
 #### 3. Vector search always returns something
 
