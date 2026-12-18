@@ -23,7 +23,7 @@ A learning project, tested on Linux man pages and on the Ollama documentation.
      git clone --depth 1 https://github.com/ollama/ollama /tmp/ollama
      mkdir -p docs/ollama
      cp -r /tmp/ollama/docs/. docs/ollama/
-     rm -f docs/ollama/docs.json    # a website navigation/config file, not actual documentation content
+     rm -f docs/ollama/docs.json    # config file used to render the docs as a website, not actual documentation content
      ```
 4. Build the database: `python ingest.py`
 5. Ask questions: `python ask.py`
