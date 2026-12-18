@@ -1,2 +1,4 @@
 chromadb
 ollama
+pypdf
+python-docx

@@ -1,0 +1,17 @@
+[
+  {"id": 1, "question": "How can I upgrade Ollama on Linux?", "answerable": true, "needle": "install.sh", "answer_any": ["install.sh"]},
+  {"id": 2, "question": "How can I view the Ollama logs on Linux?", "answerable": true, "needle": "journalctl", "answer_any": ["journalctl"]},
+  {"id": 3, "question": "How can I specify the context window size?", "answerable": true, "needle": "OLLAMA_CONTEXT_LENGTH", "answer_any": ["OLLAMA_CONTEXT_LENGTH", "num_ctx"]},
+  {"id": 4, "question": "How can I tell if my model was loaded onto the GPU?", "answerable": true, "needle": "ollama ps", "answer_any": ["ollama ps"]},
+  {"id": 5, "question": "How can I expose Ollama on my network?", "answerable": true, "needle": "OLLAMA_HOST", "answer_any": ["OLLAMA_HOST"]},
+  {"id": 6, "question": "Where are models stored on Linux?", "answerable": true, "needle": "/usr/share/ollama", "answer_any": ["/usr/share/ollama", ".ollama/models"]},
+  {"id": 7, "question": "How do I keep a model loaded in memory or make it unload immediately?", "answerable": true, "needle": "OLLAMA_KEEP_ALIVE", "answer_any": ["OLLAMA_KEEP_ALIVE", "keep_alive"]},
+  {"id": 8, "question": "How do I set the maximum number of requests the Ollama server can queue?", "answerable": true, "needle": "OLLAMA_MAX_QUEUE", "answer_any": ["OLLAMA_MAX_QUEUE"]},
+  {"id": 9, "question": "How can I enable Flash Attention?", "answerable": true, "needle": "OLLAMA_FLASH_ATTENTION", "answer_any": ["OLLAMA_FLASH_ATTENTION"]},
+  {"id": 10, "question": "How can I set the quantization type for the K/V cache?", "answerable": true, "needle": "OLLAMA_KV_CACHE_TYPE", "answer_any": ["OLLAMA_KV_CACHE_TYPE"]},
+  {"id": 11, "question": "How do I bake sourdough bread?", "answerable": false},
+  {"id": 12, "question": "Who won the 2018 World Cup?", "answerable": false},
+  {"id": 13, "question": "What is the capital of Australia?", "answerable": false},
+  {"id": 14, "question": "How do I install Ollama on FreeBSD?", "answerable": false},
+  {"id": 15, "question": "How do I use Ollama with Kubernetes?", "answerable": false}
+]

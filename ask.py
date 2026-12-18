@@ -5,7 +5,7 @@ DB_DIR = "chroma_db"
 EMBED_MODEL = "nomic-embed-text"
 CHAT_MODEL = "qwen2.5:7b"
 TOP_K = 8
-MAX_DIST = 0.33
+MAX_DIST = 0.35
 
 client = chromadb.PersistentClient(path=DB_DIR)
 collection = client.get_collection("docs")
