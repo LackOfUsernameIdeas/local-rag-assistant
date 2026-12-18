@@ -22,14 +22,17 @@ Options:
 
 Every run is saved as JSON in `results/` with its settings and the full answers. `answer`, `pass`, `seconds`, and `tokens_per_s` are saved as `null` when `--retrieval-only` mode is chosen.
 
-A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer, case-sensitive). An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know". This keyword check can be fooled, so the saved answers should be read for any doubtful case.
+A question file is a list of objects: `question`, `answerable`, `needle` (text that the correct chunk must contain, used to compute its rank) and `answer_any` (keywords of which at least one must appear in a correct answer). 
+An answerable question passes if the answer contains one of the keywords, an unanswerable one passes if the answer says "I don't know".
+
+> **Note:** This keyword check can be fooled, so the saved answers should be read for any doubtful case.
 
 ## Hardware and model choice
 
-- Machine: Debian Linux, about 15 GB RAM, NVIDIA GTX 1650 with 4 GB VRAM (driver 550, CUDA 12.4).
-- Model: `qwen2.5:7b` (4.7 GB size of the model file; the model takes about 5.1 GB of memory while it is running). `ollama ps` shows a 55% CPU / 45% GPU split, because the model does not fit into the 4 GB of VRAM. The context is 4096 tokens.
-- Speed: about 6 to 7.5 tokens per second in manual tests and 5.8 on average in the Phase 2 evaluation (13 to 27 seconds per answer). The slower CPU part limits the whole pipeline.
-- Size limits: 3 to 4B models (2 to 3 GB) would fit in VRAM and be faster but less accurate. 7 to 8B models are the best balance here. 12B (about 8 GB) is slow, and 14B and above is not practical on this machine.
+- Machine: Debian Linux, 16 GB RAM, NVIDIA GTX 1650 with 4 GB VRAM (driver 550, CUDA 12.4).
+- Model: `qwen2.5:7b` (4.7 GB size of the model file; the model takes about 5.1 GB of memory while it is running). `ollama ps` shows a 55% CPU / 45% GPU split, because the model does not fit into the 4 GB of VRAM (the desktop and running apps use about 900 MB of it, leaving ~3.1 GB free). The context window is 4096 tokens.
+- Speed: about 6.5 tokens per second in manual tests and about 5.8 tokens per second in the Phase 2 evaluation (13 to 27 seconds per answer). The slower CPU part limits the whole pipeline.
+- Size limits: 3 to 4B models (2 to 3 GB of VRAM required) would fit and be faster but less accurate. 7 to 8B models are the best balance here. 12B (about 8 GB of VRAM required) is slow, and 14B and above is not practical on this machine.
 
 ## Decision log: what was tried and why
 
@@ -37,7 +40,9 @@ A question file is a list of objects: `question`, `answerable`, `needle` (text t
 
 #### 1. Language: English instead of Bulgarian
 
-First test of `qwen2.5:7b` in Bulgarian: the model switched to Chinese in the middle of an answer, made grammar mistakes, and invented a detailed biography for a person who does not exist. The same model in English answered all 10 test questions correctly (below), refused the made-up person and corrected a false premise. Decision: questions and documents are in English for maximum accuracy.
+First test of `qwen2.5:7b` in Bulgarian: the model switched to Chinese in the middle of an answer, made grammar mistakes, and invented a detailed biography for a person who does not exist. The same model in English answered all 10 test questions correctly (below) and refused the made-up person, with none of those language or grammar issues. 
+
+Decision: questions and documents are in English for maximum accuracy.
 
 #### 2. Sanity test: 10 English questions (qwen2.5:7b, no documents)
 
