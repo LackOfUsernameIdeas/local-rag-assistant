@@ -110,13 +110,13 @@ To measure changes instead of judging them manually, `eval.py` was written: it r
 
 ### Phase 2: real documents, generic ingestion
 
-#### 8. Generic ingestion and the `.mdx` problem
+#### 6. Generic ingestion and the `.mdx` problem
 
 The assistant was meant to work with any documents, not only man pages, so `ingest.py` was rewritten as a generic loader (see "How it works"). Test data: the documentation of the Ollama project, cloned from GitHub together with the man pages.
 
 The first ingestion reported only 705 chunks and the per-file list showed that most of the real documentation (FAQ, GPU, Linux, troubleshooting, modelfile, integrations) was missing: the Ollama docs are `.mdx` files, which the loader did not support. Almost everything that had been read came from `api.md` and `openapi.yaml`. Adding `.mdx` raised the total to 1388 chunks (377 from the man pages, 1011 from the Ollama docs). `docs.json` (site navigation config, not documentation) was removed. Still skipped: images, SVG, one CSS and one Go file.
 
-#### 9. Threshold on the real documents, and what the gate cannot do
+#### 7. Threshold on the real documents, and what the gate cannot do
 
 With `MAX_DIST` temporarily set to 1.0, the best-chunk distances were:
 
@@ -129,7 +129,7 @@ The gap is about 0.14 (the highest relevant distance is 0.27, the lowest off-top
 
 Two on-topic questions that the documents do not answer were tested (confirmed absent with `grep`): "How do I install Ollama on FreeBSD?" (best distance 0.21) and "How do I use Ollama with Kubernetes?" (0.27). Both are below the threshold, and the FreeBSD one is even closer than some relevant questions, so no threshold can separate them. The model refused both because of the system prompt. Conclusion: the distance gate only filters off-topic questions, and refusing near-miss questions depends on the model and the prompt. The two layers do different jobs.
 
-#### 10. Phase 2 evaluation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
+#### 8. Phase 2 evaluation (`qwen2.5:7b`, `TOP_K = 8`, `MAX_DIST = 0.35`)
 
 15 questions: 10 answerable (from the FAQ, GPU and Linux pages), 3 off-topic, 2 near-miss. Automatic check, full run:
 
@@ -161,7 +161,7 @@ Two on-topic questions that the documents do not answer were tested (confirmed a
 
 The keyword check passes an answer that contains the right keyword, even if it also contains something less accurate. This question set is also easy, so it does not separate models or methods well.
 
-#### 11. Re-checking the man-page questions with the new chunker
+#### 9. Re-checking the man-page questions with the new chunker
 
 To test the chunking hypothesis from section 6, the 15 Phase 1 questions were run (retrieval only, `MAX_DIST = 0.35`) against the new paragraph-based chunks. The needle was in the top 8 for 5 of 10 questions (before: 6 of 10).
 
