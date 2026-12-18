@@ -1,0 +1,17 @@
+[
+  {"id": 1, "question": "How do I create a gzip-compressed tar archive of a directory?", "answerable": true, "needle": "--gzip", "answer_any": ["czf", "czvf", "--gzip"]},
+  {"id": 2, "question": "How do I list the contents of a tar archive without extracting it?", "answerable": true, "needle": "--list", "answer_any": ["--list", "-tf"]},
+  {"id": 3, "question": "How do I extract a tar archive into a specific directory?", "answerable": true, "needle": "--directory=DIR", "answer_any": ["-C", "--directory"]},
+  {"id": 4, "question": "How do I find files by name pattern with find?", "answerable": true, "needle": "-name pattern", "answer_any": ["-name"]},
+  {"id": 5, "question": "How do I find only directories with find?", "answerable": true, "needle": "File is of type", "answer_any": ["-type d"]},
+  {"id": 6, "question": "How do I search with grep ignoring upper/lower case?", "answerable": true, "needle": "--ignore-case", "answer_any": ["-i", "--ignore-case"]},
+  {"id": 7, "question": "How do I show line numbers in grep output?", "answerable": true, "needle": "--line-number", "answer_any": ["-n", "--line-number"]},
+  {"id": 8, "question": "How do I print only the number of matching lines in grep?", "answerable": true, "needle": "--count", "answer_any": ["-c", "--count"]},
+  {"id": 9, "question": "How do I check the status of a systemd service?", "answerable": true, "needle": "systemctl status", "answer_any": ["systemctl status"]},
+  {"id": 10, "question": "How do I list failed systemd units?", "answerable": true, "needle": "units in failed state", "answer_any": ["--failed", "--state=failed"]},
+  {"id": 11, "question": "How do I install Docker on Debian?", "answerable": false},
+  {"id": 12, "question": "How do I configure an nginx reverse proxy?", "answerable": false},
+  {"id": 13, "question": "How do I set up a firewall with ufw?", "answerable": false},
+  {"id": 14, "question": "How do I create a Python virtual environment?", "answerable": false},
+  {"id": 15, "question": "How do I resize a partition with fdisk?", "answerable": false}
+]
