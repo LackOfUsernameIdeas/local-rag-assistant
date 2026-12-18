@@ -106,7 +106,7 @@ Decision: `MAX_DIST = 0.33` for the man pages, which sits between the two groups
 
 #### 5. Automatic evaluation script
 
-To measure changes instead of judging them manually, `eval.py` was written: it runs a question file and reports the rank of the chunk holding the correct answer ("needle"), the distance gate behaviour, a keyword-based pass/fail, and the speed. A retrieval-only mode (a few seconds) makes it cheap to compare retrieval changes.
+To measure changes instead of judging them manually, `eval.py` was written: it runs a question file and reports the rank of the chunk holding the correct answer, whether `MAX_DIST` properly blocked irrelevant questions, whether each answer contained the expected keyword, and the generation speed. The retrieval-only mode makes it faster to compare retrieval changes without calling the model (finishes in a few seconds).
 
 ### Phase 2: real documents, generic ingestion
 
@@ -181,26 +181,3 @@ To test the chunking hypothesis from section 6, the 15 Phase 1 questions were ru
 Five questions improved, two got worse, and the hit rate dropped by one because question 6 moved from rank 8 to rank 20. The result does not support the hypothesis that fixed-size cuts alone caused the misses: the `-C` chunk is still far down (rank 37). Caveats: this is not a clean comparison, since two things changed at once (the chunker, and the Ollama documents now compete with the man pages in the same database). A plausible reason, not tested, is that the generic chunker merges short neighbouring paragraphs up to 1000 characters, so man-page options still end up mixed in one chunk.
 
 In this combined database, questions 11 and 12 (Docker, nginx proxy) are no longer unanswerable, because the Ollama documentation covers them, and the Python virtual environment question (best distance 0.34) now passes the 0.35 gate.
-
-## Considered and not done
-
-- **Hybrid search** (keywords with BM25 plus vectors, merged by rank). Would likely help the remaining man-page misses such as `-C --directory`, but retrieval on the real documents was already 10/10, so it was not needed for the goal of the project.
-- **Man-page-specific chunking** (one chunk per option, using the page's indentation). Only works for man pages.
-- **Model comparison** (`qwen2.5:7b` against `llama3.1:8b`). Not run: `qwen2.5:7b` already passed every question of the Phase 2 set, which is too easy to tell two models apart. A harder question set is needed first.
-- **Local tool-calling agent** (reading files, running commands). Skipped as too complex for the scope of this learning project.
-- **Fine-tuning** (LoRA). Not planned.
-
-## Known limitations
-
-- Small question sets (15 questions each), and the thresholds were tuned on the same questions, so the results are optimistic.
-- The automatic check is keyword-based and can be fooled; the Phase 1 manual scoring was done by hand.
-- The distance gate only filters off-topic questions. Questions that are close to the topic but not covered rely on the model refusing.
-- Documents with instructions for several operating systems are mixed: the retrieval does not know which system the user has. Example: for the model-storage question, the top chunk came from the Windows page.
-- Retrieval still misses some option-style questions on the man pages (section 11).
-- No OCR (scanned PDFs, images), no tables from DOCX.
-- Man page text differs between systems and versions, and the Ollama documentation was cloned from the main branch in December 2026, so results may differ on other versions.
-- Speed is limited by the 4 GB GPU.
-
-## Possible next steps
-
-Hybrid search, a harder question set followed by a model comparison, a man-page-aware chunker, and answers that take the user's operating system into account.
