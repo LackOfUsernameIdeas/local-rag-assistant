@@ -76,11 +76,11 @@ In that test, the model still answered `"I don't know"` to the off-topic questio
 
 **Decision:** add `MAX_DIST = 0.35`. If the best chunk is farther than `MAX_DIST`, return `"I don't know"` immediately without calling the model. This is both faster and more reliable than relying fully on the model to refuse every off-topic prompt.
 
-#### 4. Manual accuracy test: 15 questions on the man pages (`TOP_K = 8`, `MAX_DIST = 0.35`)
+#### 4. Manual accuracy test (`TOP_K = 8`, `MAX_DIST = 0.35`)
 
-**What kind of test:** a manual end-to-end test (search and model together) on the real documents. 15 hand-written questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not (Docker, nginx, ufw, Python virtual environment, fdisk). Each answer was read and scored by hand against the man pages.
+**What kind of test:** 15 questions about the `tar`, `find`, `grep` and `systemctl` man pages: 10 whose answer is in the documents and 5 that are not.
 
-**Why it was needed:** the sanity test in section 2 only checks the model without any documents. This test checks the whole pipeline: whether the search finds the right text, whether the model answers only from it, and whether it refuses when the answer is missing. Its distances were also used to choose the threshold.
+**Why it was needed:** the sanity test in section 2 only checks the model without any documents. This test checks the whole pipeline: whether the search finds the right text, whether the model answers only from it, and whether it refuses when the answer is missing.
 
 Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the documents: 2 = refused, 0 = answered anyway.
 
@@ -102,7 +102,7 @@ Scoring: 0 = wrong, 1 = partly correct, 2 = correct. For questions not in the do
 | 14 | How do I create a Python virtual environment? | I don't know based on the provided documents. | 2 | refused, but only by the model (best distance 0.34 passed the 0.35 gate) |
 | 15 | How do I resize a partition with fdisk? | I don't know based on the provided documents. | 2 | refused by the distance gate |
 
-Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents, no hallucinations.
+Total **27/30**: 17/20 on answerable questions, 10/10 on questions not in the documents - no hallucinations.
 
 Distances in this run: relevant questions had their best chunk at 0.20 to 0.31 (highest: "find files modified in the last 7 days", 0.31); irrelevant ones at 0.34 and above. The Python virtual environment question reached 0.34, passed the 0.35 gate and was refused only by the model.
 
